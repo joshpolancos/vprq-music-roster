@@ -4,7 +4,7 @@ import cors from "cors";
 import nodemailer from "nodemailer";
 
 const app = express();
-const port = process.env.PORT || 10000;
+const port = process.env.PORT || 587;
 
 // Allow requests from your frontend origin (or same-origin if served together)
 app.use(
