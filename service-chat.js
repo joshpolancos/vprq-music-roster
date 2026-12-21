@@ -83,6 +83,20 @@ function setChatStatus(text, isError = false) {
 }
 
 /**
+ * Read the currently logged-in musician profile from localStorage.
+ */
+function getCurrentChatUser() {
+    try {
+        const raw = localStorage.getItem(USER_PROFILE_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed && parsed.name ? parsed : null;
+    } catch (err) {
+        return null;
+    }
+}
+
+/**
  * Read the active service object from the main app's cached state.
  */
 function getServiceDetailsById(serviceId) {
@@ -343,7 +357,7 @@ async function subscribeToServiceMessages(serviceId) {
                 setChatStatus(
                     err?.code === "permission-denied"
                         ? "Rules: allow service_chats"
-                        : "Connection error",
+                        : `Error: ${err?.code || "connection"}`,
                     true
                 );
                 renderEmptyMessagesState();
@@ -351,7 +365,7 @@ async function subscribeToServiceMessages(serviceId) {
         );
     } catch (err) {
         console.warn("Could not subscribe to service_chats:", err);
-        setChatStatus("Connection error", true);
+        setChatStatus(`Error: ${err?.code || "connection"}`, true);
         renderEmptyMessagesState();
     }
 }
@@ -398,13 +412,21 @@ export async function sendServiceChatMessage(e) {
         setChatStatus(
             err?.code === "permission-denied"
                 ? "Rules: allow service_chats"
-                : "Send failed",
+                : `Send failed: ${err?.code || "error"}`,
             true
         );
     } finally {
         if (sendBtn) sendBtn.disabled = false;
     }
 }
+
+// Allow pressing Enter (without Shift) to send a message
+document.getElementById("service-chat-input")?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        document.getElementById("service-chat-form")?.requestSubmit();
+    }
+});
 
 // Expose handlers globally for inline HTML attributes
 window.openServiceChat = openServiceChat;
