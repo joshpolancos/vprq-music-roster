@@ -1,0 +1,4 @@
+Run copy firebase collection script
+promote qua to main sa github
+In render, point to main branch
+endpoint url in index.js, change to non qua
